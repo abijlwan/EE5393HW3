@@ -1,0 +1,46 @@
+from decimal import Decimal
+
+def stochastic_synthesizer(target_prob):
+    current = Decimal(str(target_prob))
+    half = Decimal('0.5')
+    point_four = Decimal('0.4')
+    one = Decimal('1')
+    backward_steps = []
+    
+    print(f"\n Target: {target_prob}")
+    while current != half and current != point_four:
+        if current > half:
+            current = one - current
+            backward_steps.append("NOT")
+        else:
+            str_val = str(current).rstrip('0') 
+            if str_val.endswith('5'):
+                current = current / half
+                backward_steps.append("AND (0.5)")
+            else:
+                current = current / point_four
+                backward_steps.append("AND (0.4)")
+                
+    base_prob = current
+    forward_steps = backward_steps[::-1]
+    
+    print(f"Starting Input: P(z_0=1) = {base_prob}")
+    running_val = base_prob
+
+    for i, gate in enumerate(forward_steps, 1):
+        if gate == "NOT":
+            new_val = one - running_val
+            print(f"Node {i:<2} ({gate}): P(z_{i}=1) = 1 - {running_val} = {new_val}")
+        elif gate == "AND (0.5)":
+            new_val = running_val * half
+            print(f"Node {i:<2} ({gate}): P(z_{i}=1) = {running_val} * 0.5 = {new_val}")
+        elif gate == "AND (0.4)":
+            new_val = running_val * point_four
+            print(f"Node {i:<2} ({gate}): P(z_{i}=1) = {running_val} * 0.4 = {new_val}")
+        
+        running_val = new_val
+
+if __name__ == '__main__':
+    stochastic_synthesizer(0.8881188)
+    stochastic_synthesizer(0.2119209)
+    stochastic_synthesizer(0.5555555) 
