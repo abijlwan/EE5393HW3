@@ -1,0 +1,27 @@
+def synthesize_binary(binary_string):
+    bits = binary_string.split('.')[1] 
+    reversed_bits = bits[::-1]
+    
+    print(f"\n Synthesizing Binary Target: {binary_string}")
+    
+    running_prob = 0.5 if reversed_bits[0] == '1' else 0.0
+    print(f"Start (LSB = {reversed_bits[0]}): Node 1 = {running_prob}")
+    
+    for i, bit in enumerate(reversed_bits[1:], 2):
+        if bit == '0':
+            gate = "AND"
+            new_prob = running_prob * 0.5
+            print(f"Bit '{bit}' -> Node {i} ({gate}): P(z_{i}=1) = {running_prob} * 0.5 = {new_prob}")
+        else:
+            gate = "OR"
+            new_prob = 0.5 + running_prob - (0.5 * running_prob)
+            print(f"Bit '{bit}' -> Node {i} ({gate}): P(z_{i}=1) = 0.5 + {running_prob} - (0.5 * {running_prob}) = {new_prob}")
+        
+        running_prob = new_prob
+        
+    print(f"Final Decimal Probability = {running_prob}")
+
+if __name__ == '__main__':
+    synthesize_binary("0.1011111")
+    synthesize_binary("0.1101111")
+    synthesize_binary("0.1010111")
